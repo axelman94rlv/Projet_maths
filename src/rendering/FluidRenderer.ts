@@ -23,12 +23,17 @@ import { Particle } from '../physics/Particle'
  *  Cela donne un retour visuel immédiat de la dynamique du fluide.
  */
 
-// Palette de couleur fluide
-const COLOR_SLOW = new THREE.Color(0x1a4bff)   // bleu
-const COLOR_FAST = new THREE.Color(0x00eeff)   // cyan
+// Palette par défaut (eau)
+const DEFAULT_SLOW = 0x1a4bff
+const DEFAULT_FAST = 0x00eeff
 
 export class FluidRenderer {
     mesh: THREE.InstancedMesh
+    skipColorUpdate = false
+
+    // Couleurs courantes — modifiables via setPalette()
+    private _slow = new THREE.Color(DEFAULT_SLOW)
+    private _fast = new THREE.Color(DEFAULT_FAST)
 
     // Réutilisés à chaque frame pour éviter les allocations
     private _color = new THREE.Color()
@@ -75,7 +80,7 @@ export class FluidRenderer {
      *
      * O(n) : une passe sur toutes les particules.
      */
-    update(particles: Particle[], maxSpeed: number = 3.0): void {
+    update(particles: Particle[], maxSpeed: number = 5.0): void {
         for (let i = 0; i < particles.length; i++) {
             const p = particles[i]
 
@@ -90,7 +95,7 @@ export class FluidRenderer {
                 maxSpeed
             )
             const t = speed / maxSpeed   // 0 = lent, 1 = rapide
-            this._color.lerpColors(COLOR_SLOW, COLOR_FAST, t)
+            this._color.lerpColors(this._slow, this._fast, t)
             this.mesh.setColorAt(i, this._color)
         }
 
@@ -99,6 +104,15 @@ export class FluidRenderer {
         if (this.mesh.instanceColor) {
             this.mesh.instanceColor.needsUpdate = true
         }
+    }
+
+    /**
+     * Change la palette de couleurs (lent → rapide).
+     * Les couleurs sont en hex (0xRRGGBB).
+     */
+    setPalette(slow: number, fast: number): void {
+        this._slow.setHex(slow)
+        this._fast.setHex(fast)
     }
 
     dispose(): void {

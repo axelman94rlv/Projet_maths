@@ -71,6 +71,98 @@
             color: rgba(255, 200, 100, 0.8);
         }
 
+        .preset-section {
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(100, 200, 255, 0.15);
+        }
+
+        .preset-label {
+            color: rgba(100, 200, 255, 0.7);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        .preset {
+            background: rgba(120, 186, 255, 0.08);
+            color: rgba(230, 240, 255, 0.85);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            padding: 6px 4px;
+            border-radius: 5px;
+            font: 11px monospace;
+            cursor: pointer;
+            transition: all 140ms;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .preset:hover {
+            background: rgba(120, 186, 255, 0.18);
+            border-color: rgba(120, 186, 255, 0.5);
+        }
+
+        .preset.active {
+            background: rgba(255, 200, 100, 0.15);
+            border-color: rgba(255, 200, 100, 0.55);
+            color: rgba(255, 220, 150, 1);
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 5px;
+        }
+
+        .palette {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            cursor: pointer;
+            padding: 0;
+            background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
+            transition: all 140ms;
+        }
+
+        .palette:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .palette.active {
+            border-color: rgba(255, 220, 150, 1);
+            box-shadow: 0 0 8px rgba(255, 220, 150, 0.4);
+        }
+
+        .auto-tilt-btn {
+            width: 100%;
+            background: rgba(120, 186, 255, 0.10);
+            color: rgba(230, 240, 255, 0.9);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font: 12px monospace;
+            cursor: pointer;
+            transition: all 150ms;
+        }
+        .auto-tilt-btn:hover {
+            background: rgba(120, 186, 255, 0.22);
+            border-color: rgba(120, 186, 255, 0.6);
+        }
+        .auto-tilt-btn.active {
+            background: rgba(120, 255, 154, 0.15);
+            border-color: rgba(120, 255, 154, 0.6);
+            color: rgba(180, 255, 200, 1);
+        }
+
         input[type="range"] {
             width: 100%;
             height: 4px;
@@ -102,78 +194,198 @@
             box-shadow: 0 0 4px rgba(100, 200, 255, 0.6);
         }
     </style>
-    <!-- KaTeX pour rendu propre des formules mathématiques -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-
     <style>
-        /* Compact math card (badge) with expandable content */
+        /* ── Pastille fermée ────────────────────────────────── */
         #mathCard {
             position: fixed;
             top: 16px;
             right: 16px;
             width: 48px;
             height: 48px;
-            background: rgba(34, 51, 85, 0.9);
+            background: rgba(20, 30, 55, 0.92);
             padding: 6px;
             border-radius: 50%;
             color: rgba(255, 255, 255, 0.9);
-            font: 13px/1.4 monospace;
-            border: 1px solid rgba(100, 200, 255, 0.2);
+            border: 1px solid rgba(100, 200, 255, 0.25);
             backdrop-filter: blur(6px);
             z-index: 1003;
-            pointer-events: auto;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: width 240ms ease, height 240ms ease, border-radius 240ms ease, padding 240ms ease;
+            transition: width 280ms ease, height 280ms ease,
+                        border-radius 280ms ease, padding 280ms ease,
+                        top 280ms ease, right 280ms ease;
             overflow: hidden;
         }
 
-        #mathCard.open {
-            width: 300px;
-            height: auto;
-            padding: 12px;
-            border-radius: 8px;
-            align-items: flex-start;
-            cursor: default;
+        #mathCard:hover {
+            border-color: rgba(100, 200, 255, 0.6);
         }
 
         #mathCard .badge {
             font-weight: 700;
             color: #78baff;
-            font-size: 14px;
+            font-size: 18px;
         }
 
         #mathCard .content {
             display: none;
-            margin-left: 6px;
             width: 100%;
+            color: rgba(230, 240, 255, 0.95);
+            font: 13px/1.55 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
         }
 
-        #mathCard.open .content {
-            display: block;
+        /* ── Panneau ouvert ────────────────────────────────── */
+        #mathCard.open {
+            width: min(640px, 92vw);
+            height: auto;
+            max-height: 88vh;
+            top: 16px;
+            right: 16px;
+            padding: 22px 26px;
+            border-radius: 12px;
+            border-color: rgba(100, 200, 255, 0.4);
+            cursor: default;
+            overflow-y: auto;
+            align-items: flex-start;
         }
 
-        #mathCard h3 {
+        #mathCard.open .badge { display: none; }
+        #mathCard.open .content { display: block; }
+
+        /* ── Header ──────────────────────────────────────── */
+        .ns-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(100, 200, 255, 0.15);
+        }
+
+        .ns-header h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #78baff;
+            letter-spacing: 0.5px;
+        }
+
+        #mathClose {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 150ms;
+        }
+        #mathClose:hover {
+            background: rgba(255, 100, 100, 0.15);
+            border-color: rgba(255, 120, 120, 0.5);
+            color: white;
+        }
+
+        /* ── L'équation en grand ───────────────────────────── */
+        .ns-equation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font: italic 26px/1.4 "Cambria Math", "STIX Two Math", Cambria, "Times New Roman", serif;
+            padding: 18px 12px;
+            margin-bottom: 14px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+        }
+
+        .ns-equation .term {
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 160ms ease;
+            border: 1px solid transparent;
+        }
+
+        .ns-equation .term:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.25);
+        }
+
+        .ns-equation .term.active {
+            border-color: currentColor;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .ns-equation .op {
+            color: rgba(255, 255, 255, 0.7);
+            padding: 0 2px;
+        }
+
+        /* Couleurs par terme */
+        .t-accel    { color: #88c5ff; background: rgba(136, 197, 255, 0.10); }
+        .t-pressure { color: #ff8a8a; background: rgba(255, 138, 138, 0.10); }
+        .t-viscosity{ color: #88ee9a; background: rgba(136, 238, 154, 0.10); }
+        .t-gravity  { color: #ffcb6b; background: rgba(255, 203, 107, 0.10); }
+
+        /* Petit superscript "2" pour ∇² */
+        .sup { font-size: 0.7em; vertical-align: super; }
+
+        /* ── Zone d'explication ─────────────────────────── */
+        .ns-hint {
+            text-align: center;
+            font-size: 11px;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.45);
+            margin: 0 0 12px 0;
+        }
+
+        .ns-explain {
+            background: rgba(0, 0, 0, 0.18);
+            border-left: 3px solid #78baff;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border-radius: 4px;
+            min-height: 80px;
+        }
+        .ns-explain h3 {
             margin: 0 0 6px 0;
-            font-size: 14px;
-            color: #78baff
+            font-size: 13px;
+            color: #78baff;
+        }
+        .ns-explain p { margin: 0 0 6px 0; }
+        .ns-explain code {
+            background: rgba(120, 186, 255, 0.12);
+            color: #c8e4ff;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 12px;
         }
 
-        #mathCard .formula {
-            margin: 6px 0 8px 0
+        /* ── Tableau slider → terme ───────────────────────── */
+        .ns-mapping h3 {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
-
-        #mathCard ul {
-            margin: 6px 0 0 18px
+        .ns-mapping table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
         }
-
-        #mathCard li {
-            margin-bottom: 6px
+        .ns-mapping td {
+            padding: 6px 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
         }
+        .ns-mapping td:first-child { font-style: italic; }
+        .ns-mapping td:last-child { text-align: right; color: #ffd478; }
     </style>
 
 </head>
@@ -184,6 +396,33 @@
         <div id="stats"></div>
     </div>
     <div id="controls">
+        <div class="preset-section">
+            <div class="preset-label">Presets</div>
+            <div class="preset-grid">
+                <button class="preset" data-preset="water-earth" type="button">🌊 Eau (Terre)</button>
+                <button class="preset" data-preset="oil" type="button">🛢️ Huile</button>
+                <button class="preset" data-preset="honey" type="button">🍯 Miel</button>
+                <button class="preset" data-preset="water-moon" type="button">🌙 Eau Lune</button>
+                <button class="preset" data-preset="water-jupiter" type="button">🪐 Eau Jupiter</button>
+                <button class="preset" data-preset="zero-g" type="button">☄️ 0g</button>
+            </div>
+        </div>
+
+        <div class="preset-section">
+            <div class="preset-label">Couleur du fluide</div>
+            <div class="palette-grid">
+                <button class="palette" data-palette="water"  style="--c1:#1a4bff;--c2:#00eeff" type="button" title="Eau"></button>
+                <button class="palette" data-palette="lava"   style="--c1:#aa1010;--c2:#ffaa00" type="button" title="Lave"></button>
+                <button class="palette" data-palette="acid"   style="--c1:#1a8a1a;--c2:#aaff66" type="button" title="Acide"></button>
+                <button class="palette" data-palette="milk"   style="--c1:#cccccc;--c2:#ffffff" type="button" title="Lait"></button>
+                <button class="palette" data-palette="gold"   style="--c1:#aa6600;--c2:#ffdd00" type="button" title="Or"></button>
+                <button class="palette" data-palette="plasma" style="--c1:#6622aa;--c2:#ff66ff" type="button" title="Plasma"></button>
+            </div>
+        </div>
+
+        <div class="preset-section">
+            <button id="autoTiltBtn" class="auto-tilt-btn" type="button">▶ Auto-rotation</button>
+        </div>
         <div class="control-group">
             <div class="control-label">
                 <span class="control-label-name">Gravité</span>
@@ -193,39 +432,72 @@
         </div>
         <div class="control-group">
             <div class="control-label">
-                <span class="control-label-name">Friction</span>
-                <span class="control-value" id="frictionValue">0.9975</span>
+                <span class="control-label-name">Viscosité (μ)</span>
+                <span class="control-value" id="viscosityValue">0.00</span>
             </div>
-            <input type="range" id="frictionSlider" min="0.95" max="0.999" step="0.001" value="0.9975" />
+            <input type="range" id="viscositySlider" min="0" max="20" step="0.1" value="0" />
+        </div>
+        <div class="control-group">
+            <div class="control-label">
+                <span class="control-label-name">Rigidité (k)</span>
+                <span class="control-value" id="stiffnessValue">80</span>
+            </div>
+            <input type="range" id="stiffnessSlider" min="10" max="400" step="5" value="80" />
         </div>
         <div class="control-group">
             <div class="control-label">
                 <span class="control-label-name">Balles</span>
                 <span class="control-value" id="ballCountValue">512</span>
             </div>
-            <input type="range" id="ballCountSlider" min="8" max="2000" step="1" value="512" />
+            <input type="range" id="ballCountSlider" min="8" max="5000" step="1" value="512" />
         </div>
     </div>
-    <div id="mathCard" title="Afficher les explications mathématiques">
+    <div id="mathCard" title="Ouvrir les explications">
         <div class="badge">Σ</div>
-        <div class="content" id="mathContent">
-            <h3>Équation (momentum)</h3>
-            <div class="formula">$$\rho\left(\frac{\partial u}{\partial t} + u\cdot\nabla u\right) = -\nabla p + \mu
-                \nabla^{2} u + \rho g$$</div>
-            <div>
-                <strong>Explications rapides :</strong>
-                <ul>
-                    <li><strong>\(\rho\)</strong> : densité du fluide</li>
-                    <li><strong>\(u\)</strong> : vecteur vitesse (champ de vitesse)</li>
-                    <li><strong>\(\partial u/\partial t\)</strong> : accélération locale</li>
-                    <li><strong>\(u\cdot\nabla u\)</strong> : accélération convective (advection)</li>
-                    <li><strong>\(-\nabla p\)</strong> : gradient de pression (force interne)</li>
-                    <li><strong>\(\mu\nabla^{2}u\)</strong> : diffusion visqueuse (viscosité \(\mu\))</li>
-                    <li><strong>\(\rho g\)</strong> : force de masse (par ex. gravité)</li>
+        <div class="content">
+            <div class="ns-header">
+                <h2>Équation de Navier-Stokes</h2>
+                <button id="mathClose" type="button" aria-label="Fermer">×</button>
+            </div>
+
+            <div class="ns-equation" id="nsEquation">
+                <span class="op">ρ</span>
+                <span class="op">(</span>
+                <span class="term t-accel" data-term="accel">∂u/∂t + u·∇u</span>
+                <span class="op">)</span>
+                <span class="op">=</span>
+                <span class="term t-pressure" data-term="pressure">−∇p</span>
+                <span class="op">+</span>
+                <span class="term t-viscosity" data-term="viscosity">μ∇<span class="sup">2</span>u</span>
+                <span class="op">+</span>
+                <span class="term t-gravity" data-term="gravity">ρg</span>
+            </div>
+
+            <p class="ns-hint">Cliquez sur un terme coloré pour son explication.</p>
+
+            <div class="ns-explain" id="termExplain">
+                <h3>Vue d'ensemble</h3>
+                <p>Cette équation, c'est <em>F = ma</em> appliquée au fluide. Le membre de gauche est la <strong>masse × accélération</strong> d'un élément de fluide. Le membre de droite est la <strong>somme des forces</strong> qui s'exercent sur lui : pression, viscosité, gravité.</p>
+                <p>Pour la résoudre sur ordinateur, on utilise la méthode <strong>SPH</strong> (noyaux de lissage) qui transforme les dérivées ∇ et ∇² en sommes sur les particules voisines, puis on avance dans le temps avec <strong>Euler semi-implicite</strong>.</p>
+            </div>
+
+            <div class="ns-mapping">
+                <h3>Quel slider contrôle quoi ?</h3>
+                <table>
+                    <tr><td>Pression &nbsp; −∇p</td><td>→</td><td>Rigidité k</td></tr>
+                    <tr><td>Viscosité &nbsp; μ∇²u</td><td>→</td><td>Viscosité μ</td></tr>
+                    <tr><td>Gravité &nbsp; ρg</td><td>→</td><td>Gravité</td></tr>
+                </table>
+            </div>
+
+            <div class="ns-mapping" style="margin-top:14px">
+                <h3>Hors équation : ajouté pour la simulation</h3>
+                <ul style="margin:6px 0 0 18px;font-size:12px;line-height:1.6">
+                    <li><strong>Équation d'état</strong> <code>p = k(ρ − ρ₀)</code> — pour relier ρ (mesurée) à p (utilisée par Navier-Stokes).</li>
+                    <li><strong>Lissage XSPH</strong> (Monaghan 1992) — passe de stabilisation qui aligne légèrement chaque particule sur ses voisines. Tue les oscillations numériques de pression sans dissiper le flux global.</li>
+                    <li><strong>Amortissement Euler</strong> — petit facteur (×0.999) appliqué à chaque pas pour empêcher l'intégration explicite de diverger. Pas physique, pur numérique.</li>
                 </ul>
             </div>
-            <div style="margin-top:8px;font-size:11px;opacity:0.8">Conservation de la quantité de mouvement pour un
-                fluide newtonien.</div>
         </div>
     </div>
 
@@ -233,22 +505,77 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const card = document.getElementById('mathCard')
-            const content = document.getElementById('mathContent')
-            function renderIfNeeded() {
-                if (typeof renderMathInElement === 'function') {
-                    renderMathInElement(content, {
-                        delimiters: [
-                            { left: '$$', right: '$$', display: true },
-                            { left: '$', right: '$', display: false }
-                        ]
-                    });
+            const closeBtn = document.getElementById('mathClose')
+            const eq = document.getElementById('nsEquation')
+            const explain = document.getElementById('termExplain')
+
+            const TERMS = {
+                overview: {
+                    title: 'Vue d\'ensemble',
+                    body: `<p>Cette équation, c'est <em>F = ma</em> appliquée au fluide. Le membre de gauche est la <strong>masse × accélération</strong> d'un élément de fluide. Le membre de droite est la <strong>somme des forces</strong> qui s'exercent sur lui : pression, viscosité, gravité.</p>
+                    <p>Pour la résoudre sur ordinateur, on utilise la méthode <strong>SPH</strong> (noyaux de lissage) qui transforme les dérivées ∇ et ∇² en sommes sur les particules voisines, puis on avance dans le temps avec <strong>Euler semi-implicite</strong>.</p>`
+                },
+                accel: {
+                    title: 'Accélération du fluide  ·  ∂u/∂t + u·∇u',
+                    body: `<p>C'est le membre de gauche : <strong>comment la vitesse u du fluide change</strong>.</p>
+                    <ul style="margin:8px 0 0 18px">
+                      <li><strong>∂u/∂t</strong> : changement local de vitesse à un point fixe (accélération « pure »).</li>
+                      <li><strong>u·∇u</strong> : terme convectif — le fluide qui se transporte lui-même. C'est lui qui rend Navier-Stokes <em>non-linéaire</em> et difficile à résoudre.</li>
+                    </ul>
+                    <p style="margin-top:8px">Dans le code : on ne le calcule pas directement, c'est ce que <code>v += a·dt</code> dans <strong>Euler semi-implicite</strong> produit automatiquement.</p>`
+                },
+                pressure: {
+                    title: 'Force de pression  ·  −∇p',
+                    body: `<p>Quand des particules se tassent, la <strong>pression</strong> y monte ; elle pousse alors le fluide vers les zones moins denses. C'est ce qui empêche le fluide de se compresser.</p>
+                    <p>Le signe « − » et le gradient ∇ disent : on pousse <em>dans la direction où la pression diminue</em>.</p>
+                    <p>Dans le code SPH, ce gradient est remplacé par une somme pondérée sur les voisines via le <strong>noyau Spiky</strong>.</p>
+                    <p style="margin-top:10px;padding:10px;background:rgba(255,200,100,0.08);border-left:3px solid #ffcb6b;border-radius:4px"><strong>D'où vient k ?</strong><br>
+                    Navier-Stokes parle de p, mais en SPH on calcule ρ (densité). On a besoin d'un <em>lien</em> entre les deux : c'est l'<strong>équation d'état</strong> :
+                    <br><code style="display:inline-block;margin:6px 0">p = k · (ρ − ρ₀)</code><br>
+                    Cette équation <em>n'est pas dans Navier-Stokes</em>, c'est une <em>relation de fermeture</em> qu'on ajoute. k mesure « à quel point la pression monte vite quand on compresse le fluide ».</p>
+                    <p style="margin-top:8px">→ <strong>Slider « Rigidité k »</strong> : k grand = quasi incompressible (eau) ; k petit = mou (gaz).</p>`
+                },
+                viscosity: {
+                    title: 'Force de viscosité  ·  μ∇²u',
+                    body: `<p>La <strong>viscosité</strong>, c'est le frottement interne du fluide : ce qui fait que des couches de vitesse différente <em>s'alignent</em> au fil du temps. C'est ce qui distingue l'eau du miel.</p>
+                    <p>Le laplacien ∇²u mesure « à quel point ma vitesse diffère de celle de mes voisines ». La viscosité tend à <strong>annuler cette différence</strong>.</p>
+                    <p>Dans le code SPH, ∇²u est calculé via le <strong>noyau viscosité</strong> (laplacien). Le coefficient μ règle l'intensité.</p>
+                    <p style="margin-top:8px">→ <strong>Slider « Viscosité μ »</strong> : 0 = eau (gicle) ; 3 = huile ; 8+ = miel (coule au ralenti, surface très lisse).</p>`
+                },
+                gravity: {
+                    title: 'Gravité  ·  ρg',
+                    body: `<p>La <strong>gravité</strong>. Force par unité de volume : ρ (densité) × g (accélération de la pesanteur).</p>
+                    <p>Dans notre simulation, g pointe vers le bas du <em>monde</em> et reste fixe quand on tourne le cube. C'est pour ça que tilter le cube fait <em>couler</em> le fluide vers la face la plus basse — exactement comme un verre qu'on incline.</p>
+                    <p style="margin-top:8px">→ <strong>Slider « Gravité »</strong> : 0 = apesanteur ; 9.81 = Terre ; 25+ = pesanteur écrasante.</p>`
                 }
             }
 
-            // Toggle open/close on click of the badge or card
+            function showTerm(key) {
+                const t = TERMS[key] || TERMS.overview
+                explain.innerHTML = `<h3>${t.title}</h3>${t.body}`
+                eq.querySelectorAll('.term').forEach(el => {
+                    el.classList.toggle('active', el.dataset.term === key)
+                })
+            }
+
+            // Ouverture/fermeture
             card.addEventListener('click', (e) => {
-                const isOpen = card.classList.toggle('open')
-                if (isOpen) renderIfNeeded()
+                if (!card.classList.contains('open')) {
+                    card.classList.add('open')
+                    showTerm('overview')
+                }
+            })
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation()
+                card.classList.remove('open')
+            })
+
+            // Clics sur les termes colorés
+            eq.querySelectorAll('.term').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation()
+                    showTerm(el.dataset.term)
+                })
             })
         });
     </script>
